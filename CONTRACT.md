@@ -47,6 +47,12 @@ An action's optional `effect` member says what the action does to the person's w
 
 Dinah asks a chat's person for consent before an agent runs an action whose effect is `history` or `network`, and before an action with no declared effect that has a process, write or terminal permission. Show Me First, when the person turns it on for the extension, reviews the external commands of those same actions and lets `read` and `local` commands run without a review. The level is part of the signed manifest, and the backend's `tools/list` metadata must match it. The level does not change what an action may call; permissions still bound every host service, and a frame's own confirmations for destructive operations remain the extension's responsibility.
 
+## Inherited environment
+
+The optional signed `environment` array names additional variables that the host may copy from its own environment when starting the backend. It contains names only, never values. Each name must match `[A-Za-z_][A-Za-z0-9_]{0,127}`; at most 64 names are allowed, with no case-insensitive duplicates. An absent array preserves existing signed manifests. An older host rejects a manifest containing an unknown member before executing it.
+
+The host's documented standard allow list is available without a declaration. Everything else is omitted unless named in `environment`. Installation review shows the requested names and the native-code authority warning; declaring an inherited credential is an explicit request to expose that credential to the extension. Windows environment matching is case-insensitive; other platforms use exact names. This controls inheritance only and provides no isolation from the operating system or from other sources of credentials.
+
 ## Host services
 
 Each callback is checked against the permissions of the current action, which must be a subset of the manifest's permissions. Workspaces contain a stable ID, display name, execution path and local sources. Relative file paths resolve from the workspace execution path.

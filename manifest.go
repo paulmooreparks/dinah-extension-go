@@ -149,6 +149,8 @@ type Manifest struct {
 	Publisher   Publisher         `json:"publisher"`
 	Backends    map[string]string `json:"backends"`
 	Permissions []string          `json:"permissions"`
+	// Environment names additional inherited variables; values are never signed.
+	Environment []string          `json:"environment,omitempty"`
 	Actions     []Action          `json:"actions"`
 	Views       []View            `json:"views"`
 	Commands    []Command         `json:"commands,omitempty"`
@@ -158,6 +160,7 @@ type Manifest struct {
 
 var identifier = regexp.MustCompile(`^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$`)
 var localID = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
+var environmentName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,127}$`)
 var version = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[a-zA-Z0-9.-]+)?$`)
 
 func SafePath(p string) bool {
@@ -204,6 +207,17 @@ func (m Manifest) Validate() error {
 	}
 	if len(m.Actions) == 0 || len(m.Actions) > 100 || len(m.Views) > 20 || len(m.Permissions) > 32 {
 		return errors.New("invalid extension contribution count")
+	}
+	if len(m.Environment) > 64 {
+		return errors.New("too many inherited environment variables")
+	}
+	environment := map[string]bool{}
+	for _, name := range m.Environment {
+		key := strings.ToUpper(name)
+		if !environmentName.MatchString(name) || environment[key] {
+			return errors.New("invalid or repeated inherited environment variable name")
+		}
+		environment[key] = true
 	}
 	seen := map[string]bool{}
 	for _, p := range m.Permissions {
