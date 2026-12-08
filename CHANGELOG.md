@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0-rc.1 (not yet tagged)
+## 0.2.0
+
+Version 0.2.0 has the same code as 0.1.4. It is tagged so that the release a package needs, as `Manifest.MinimumSDK` and the contract give it, is a release that exists. A host that installs packages using the members below should require 0.2.0.
 
 Every change in this release is additive within contract 1. A package that uses none of the new manifest members signs and installs as it did with 0.1.0. A package that uses one installs only in a host built with 0.2.0 or later; older hosts refuse it at installation because they reject manifest fields they do not know. `Manifest.MinimumSDK` returns the release a manifest needs, and the `sign` and `verify` commands print it.
 
@@ -13,6 +15,14 @@ Every change in this release is additive within contract 1. A package that uses 
 - A package removal that fails stays registered, so that it can be retried.
 - The SDK is licensed under Apache 2.0.
 - Three host services: `host.models` and `host.ask` let an action with the new `models.ask` permission list the person's configured models and ask one as a player, with its cost reported even when the call fails; `host.data` lets an action with the new `data.private` permission keep named JSON documents in the extension's private data folder. `models.ask` is effectful, since asking spends the person's provider usage. The Software Director approved these on 9 December 2026.
+
+## 0.1.4
+
+Version 0.1.4 already contains every 0.2.0 member above, including the three host services. Require 0.2.0, which is the same code under the version `MinimumSDK` gives.
+
+## 0.1.3
+
+Version 0.1.3 already contains the 0.2.0 members above except the host services. Require 0.2.0, which is the version `MinimumSDK` gives.
 
 ## 0.1.0
 
