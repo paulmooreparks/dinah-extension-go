@@ -69,12 +69,17 @@ Each callback is checked against the permissions of the current action, which mu
 | `host.notify` | Accepts `{title,body}`; posts a notification. | `notification.post` |
 | `host.watch` | Accepts `{path}`; waits up to 20 seconds for a filesystem event and returns `{changed,path?}`. Watching is not recursive. | `workspace.read` |
 | `host.decorate` | Reserved for host-supported file and editor decorations. Hosts without this implementation return an unavailable error. | `workspace.decorate` |
+| `host.models` | Returns the providers and models the person has set up that can answer as a player, each with its display name, cost unit and whether it runs on this computer (`Model`). | `models.ask` |
+| `host.ask` | Accepts `AskInput` (provider, model, system prompt, input, whether the answer is JSON, and the most tokens it may use); returns `AskResult` with the text, provider, model and cost. A call that fails after spending returns its cost with `error` set, so it is still counted. The call runs with every tool refused and reaches no chat, transcript or person, and it ends when the action is cancelled or its deadline passes. | `models.ask` |
+| `host.data` | Accepts `DataInput`: `read`, `write`, `list` or `delete` of a named JSON document in the extension's private data folder, which the host removes with the extension. Returns `DataResult`. | `data.private` |
 
 `RunInput` supplies a simple program name, literal argument array, working directory, optional stdin, explanation and timeout. The host invokes the program directly without shell concatenation. The directory must resolve inside the authorized workspace or a local source. Arguments have a 128 KiB combined limit; stdin is limited to 4 MiB. The timeout defaults to 30 seconds and is capped at 120 seconds. Stdout and stderr each retain at most 2 MiB and report truncation. Commands retain their arguments, explanation, exit code, duration and bounded output in the extension's command log.
 
 The host's Show Me First preference can require review before each process launch. The person may edit the argument array, run it, prepare it in Terminal or cancel. Editing a machine-readable command may cause the extension to reject its result. A command with stdin cannot be handed to Terminal through this API because that would lose the input patch.
 
 File operations use an open directory root to prevent symlink traversal outside allowed roots. They are limited to 2 MiB. The expected hash detects an external change observed before replacement; it is not a filesystem transaction with unrelated writers. Native processes can independently access other files using their operating-system authority.
+
+`models.ask` spends the person's provider usage, which the installation screen says. An action with it is effectful and uses `replay: "once"`. A host allows an action that asks a model at least 180 seconds, so a player's whole 120-second turn fits. A host built before these services refuses a package that declares either permission, as it refuses any member it does not know.
 
 ## Browser bridge
 

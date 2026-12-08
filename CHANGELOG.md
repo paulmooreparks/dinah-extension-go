@@ -12,6 +12,7 @@ Every change in this release is additive within contract 1. A package that uses 
 - A host may prepare a frame for a focus excursion into its own chrome with `focus-prepare`, and the frame restores the control that had focus when the matching `focus-return` arrives.
 - A package removal that fails stays registered, so that it can be retried.
 - The SDK is licensed under Apache 2.0.
+- Three host services: `host.models` and `host.ask` let an action with the new `models.ask` permission list the person's configured models and ask one as a player, with its cost reported even when the call fails; `host.data` lets an action with the new `data.private` permission keep named JSON documents in the extension's private data folder. `models.ask` is effectful, since asking spends the person's provider usage. The Software Director approved these on 9 December 2026.
 
 ## 0.1.0
 

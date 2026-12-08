@@ -96,6 +96,11 @@ func ValidFileType(t FileType) bool {
 // that uses a member added within contract 1 installs only in a host built
 // with the release that added it or a later one.
 func (m Manifest) MinimumSDK() string {
+	for _, p := range m.Permissions {
+		if p == PermissionModelsAsk || p == PermissionDataPrivate {
+			return "0.2.0"
+		}
+	}
 	for _, a := range m.Actions {
 		if a.Effect != "" {
 			return "0.2.0"
@@ -108,6 +113,16 @@ func (m Manifest) MinimumSDK() string {
 	}
 	return "0.1.0"
 }
+
+// PermissionModelsAsk lets an action list the person's configured models that
+// can answer as a player and ask one (host.models, host.ask). Asking spends
+// the person's provider usage, so an action with it is effectful.
+const PermissionModelsAsk = "models.ask"
+
+// PermissionDataPrivate lets an action keep named JSON documents in the
+// extension's private data folder (host.data), which the host removes with
+// the extension.
+const PermissionDataPrivate = "data.private"
 
 // Effect levels an action may declare.
 const (
@@ -188,14 +203,14 @@ func Has(list []string, value string) bool {
 }
 func ValidPermission(p string) bool {
 	switch p {
-	case "workspace.read", "workspace.write", "workspace.decorate", "terminal.open", "notification.post", "network":
+	case "workspace.read", "workspace.write", "workspace.decorate", "terminal.open", "notification.post", "network", PermissionModelsAsk, PermissionDataPrivate:
 		return true
 	}
 	return strings.HasPrefix(p, "process.run:") && localID.MatchString(strings.TrimPrefix(p, "process.run:"))
 }
 func Effectful(permissions []string) bool {
 	for _, p := range permissions {
-		if p == "workspace.write" || p == "terminal.open" || strings.HasPrefix(p, "process.run:") {
+		if p == "workspace.write" || p == "terminal.open" || p == PermissionModelsAsk || strings.HasPrefix(p, "process.run:") {
 			return true
 		}
 	}
