@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- A view's optional `category` member says which category the host lists it under among the things it can open: `documents`, `chats`, `terminals`, `tools` or `games`. Without it the host lists the view under its tools. A package that uses it needs 0.3.0, as `MinimumSDK` says. The Software Director approved it on 9 December 2026 for the Games extensions.
+
 ## 0.2.0
 
 Version 0.2.0 has the same code as 0.1.4. It is tagged so that the release a package needs, as `Manifest.MinimumSDK` and the contract give it, is a release that exists. A host that installs packages using the members below should require 0.2.0.

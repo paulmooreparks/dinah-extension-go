@@ -4,7 +4,7 @@ The `contract` member of the manifest selects this contract. Package version and
 
 ## Manifest and signing
 
-`Manifest` is the authoritative schema. It declares identity, publisher, operating-system backend paths, permissions, actions, frontend views, commands and the SHA-256 inventory of every payload file. An action has a name, title, description, input and output JSON schemas, permissions, replay policy and an optional effect level. A view has an ID, title, glyph and page, and may be a pane or a following window; a window that is neither may declare the kinds of file it opens (see Views that open files). A command refers to either a declared view or a declared action.
+`Manifest` is the authoritative schema. It declares identity, publisher, operating-system backend paths, permissions, actions, frontend views, commands and the SHA-256 inventory of every payload file. An action has a name, title, description, input and output JSON schemas, permissions, replay policy and an optional effect level. A view has an ID, title, glyph and page, may say which category the host lists it under (`category`: `documents`, `chats`, `terminals`, `tools` or `games`; without it the host lists it under its tools), and may be a pane or a following window; a window that is neither may declare the kinds of file it opens (see Views that open files). A command refers to either a declared view or a declared action.
 
 The signature is Ed25519 over UTF-8 JSON produced by Go's `encoding/json.Marshal` of `Manifest` with `Signature` set to the empty string. This is a specified Go serialization contract, not a language-independent canonical JSON standard. The signature includes the publisher public key and the complete inventory. Unknown manifest fields are rejected. Payload filenames are case-insensitively unique and portable across the supported desktop operating systems.
 
@@ -21,6 +21,7 @@ Contract 1 grows only by optional members. A manifest that leaves them out is un
 | Action `effect` | 0.2.0 |
 | View `follows` | 0.2.0 |
 | View `opens` | 0.2.0 |
+| View `category` | 0.3.0 |
 
 `Manifest.MinimumSDK` returns the earliest release whose hosts accept a manifest, and `dinah-extension sign` and `verify` print it when it is later than 0.1.0. A publisher who needs a package to install in older hosts leaves the newer members out.
 

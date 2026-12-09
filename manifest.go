@@ -45,7 +45,14 @@ type View struct {
 	// following may declare it, since a file belongs to one workspace and
 	// such a window keeps the workspace it opened with.
 	Opens []FileType `json:"opens,omitempty"`
+	// Category is where the host lists the view among the things it can
+	// open, one of ViewCategories. Empty leaves it to the host, which lists
+	// an extension's views under its tools.
+	Category string `json:"category,omitempty"`
 }
+
+// ViewCategories are the categories a view may declare.
+var ViewCategories = []string{"documents", "chats", "terminals", "tools", "games"}
 
 // FileType is a kind of file a view opens: an IANA media type, written in
 // lower case with no parameters, and the file extensions that have it.
@@ -96,6 +103,12 @@ func ValidFileType(t FileType) bool {
 // that uses a member added within contract 1 installs only in a host built
 // with the release that added it or a later one.
 func (m Manifest) MinimumSDK() string {
+	// The newest release a member needs is checked first.
+	for _, v := range m.Views {
+		if v.Category != "" {
+			return "0.3.0"
+		}
+	}
 	for _, p := range m.Permissions {
 		if p == PermissionModelsAsk || p == PermissionDataPrivate {
 			return "0.2.0"
@@ -271,6 +284,9 @@ func (m Manifest) Validate() error {
 			return errors.New("invalid view")
 		}
 		views[v.ID] = true
+		if v.Category != "" && !Has(ViewCategories, v.Category) {
+			return fmt.Errorf("view %s declares the unknown category %q", v.ID, v.Category)
+		}
 		if len(v.Opens) == 0 {
 			continue
 		}
