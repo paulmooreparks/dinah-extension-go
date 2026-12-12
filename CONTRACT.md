@@ -99,6 +99,8 @@ Load `/extension-sdk/dinah-extension.js` before the extension's own scripts. Loa
 | `dinah.shared.get()` | Returns a copy of the extension's shared map for the frame's current workspace. |
 | `dinah.shared.set(key,value)` | Writes one key of the shared map and resolves when the host has delivered it. A value of `null` or `undefined` removes the key. |
 
+The host sets an action's deadline. The frame keeps the original `dinah.call` pending until the host returns the result or an error, or until the frame or its connection closes. The bridge does not retry the action.
+
 ### Shared state
 
 Frames of one extension that show the same workspace share one map of JSON values, which the host keeps in memory while any frame of the extension lives. The map is not persisted and is not visible to other extensions. A key matches `^[a-z0-9][-a-z0-9_.]{0,63}$`; a value's JSON is at most 64 KiB, and a map holds at most 64 keys. A newly opened frame receives the current map before `dinah.ready` resolves, so `dinah.shared.get()` is complete at that point. Each change made by another frame arrives as a `shared` event `{key,value,from}`, where `from` is the view ID of the frame that wrote it and `value` is `null` for a removal. The writer does not receive its own event. When a following view moves to another workspace, the frame receives that workspace's map as `shared` events with an empty `from`, one per key.
